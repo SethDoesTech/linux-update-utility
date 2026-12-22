@@ -1,4 +1,4 @@
-# Linux Update Utility: maintainer reference
+# Linux Update Utility: maintainer reference for bots
 
 ## Architecture
 
