@@ -2,13 +2,9 @@
 
 Linux Update Utility is a simple GUI for updating Linux systems.
 
-It was created by Seth Langer and is licensed under GNU GPLv3. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
-
 It uses the package managers already on your system. It supports pacman, apt, dnf, Snap, and Flatpak.
 
-Start with the [public guide](doc.md) for [installation](doc.md#install-or-replace-the-app), [updates](doc.md#inspect-and-run-updates), [building from source](doc.md#build-from-source), and [AppImage packaging](doc.md#package-appimages).
-
-**Generate Script** lets you inspect the commands. **Update System** runs real updates and can accept package changes automatically.
+Installation/usage instructions: https://starchlinuxproject.org/wiki/luu-instructions/ 
 
 ## Seth Langer
 
