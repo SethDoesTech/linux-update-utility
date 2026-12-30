@@ -1,0 +1,9 @@
+app-title = Luu
+app-comment = A GUI for updating your Linux computer
+app-keywords =
+about = About
+repository = Repository
+view = View
+welcome = Welcome to COSMIC! ✨
+page-id = Page { $num }
+git-description = Git commit {$hash} on {$date}
