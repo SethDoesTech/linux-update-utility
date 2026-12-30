@@ -1,8 +1,4 @@
-# Luu
-
-A GUI for updating your Linux computer
-
-## Installation
+## Development documentation provided by COSMIC
 
 A [justfile](./justfile) is included by default for the [casey/just][just] command runner.
 
