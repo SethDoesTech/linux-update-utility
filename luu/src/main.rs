@@ -20,7 +20,7 @@ pub struct BackendRust;
 impl ffi::Backend {
     fn update(self: Pin<&mut Self>) -> bool {
         Command::new("/bin/bash")
-            .arg("scripts/update.sh")
+            .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/update.sh"))
             .spawn()
             .is_ok()
     }
@@ -36,7 +36,7 @@ ApplicationWindow {
     width: 600
     height: 400
     visible: true
-    title: "LUU"
+    title: "Linux Update Utility"
 
     Backend {
         id: backend
@@ -53,16 +53,7 @@ ApplicationWindow {
 
         Button {
             text: "Update System"
-            onClicked: {
-                status.text = backend.update()
-                    ? "Update launched"
-                    : "Launch failed"
-            }
-        }
-
-        Label {
-            id: status
-            text: "Ready"
+            onClicked: backend.update()
         }
 
         Button {
