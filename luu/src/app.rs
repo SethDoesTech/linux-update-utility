@@ -77,20 +77,15 @@ impl cosmic::Application for AppModel {
         let mut nav = nav_bar::Model::default();
 
         nav.insert()
-            .text(fl!("page-id", num = 1))
+            .text(fl!("page-updates"))
             .data::<Page>(Page::Page1)
             .icon(icon::from_name("applications-science-symbolic"))
             .activate();
 
         nav.insert()
-            .text(fl!("page-id", num = 2))
+            .text(fl!("page-settings"))
             .data::<Page>(Page::Page2)
             .icon(icon::from_name("applications-system-symbolic"));
-
-        nav.insert()
-            .text(fl!("page-id", num = 3))
-            .data::<Page>(Page::Page3)
-            .icon(icon::from_name("applications-games-symbolic"));
 
         // Create the about widget
         let about = About::default()
@@ -168,7 +163,7 @@ impl cosmic::Application for AppModel {
             Page::Page1 => {
                 let header = widget::row::with_capacity(2)
                     .push(widget::text::title1(fl!("welcome")))
-                    .push(widget::text::title3(fl!("page-id", num = 1)))
+                    .push(widget::text::title3(fl!("page-updates")))
                     .align_y(Alignment::End)
                     .spacing(space_s);
 
@@ -194,22 +189,8 @@ impl cosmic::Application for AppModel {
 
             Page::Page2 => {
                 let header = widget::row::with_capacity(2)
-                    .push(widget::text::title1(fl!("welcome")))
-                    .push(widget::text::title3(fl!("page-id", num = 2)))
-                    .align_y(Alignment::End)
-                    .spacing(space_s);
-
-                widget::column::with_capacity(1)
-                    .push(header)
-                    .spacing(space_s)
-                    .height(Length::Fill)
-                    .into()
-            }
-
-            Page::Page3 => {
-                let header = widget::row::with_capacity(2)
-                    .push(widget::text::title1(fl!("welcome")))
-                    .push(widget::text::title3(fl!("page-id", num = 3)))
+                    .push(widget::text::title1(fl!("welcome")).size(28.0))
+                    .push(widget::text::title3(fl!("page-settings")))
                     .align_y(Alignment::End)
                     .spacing(space_s);
 
@@ -344,7 +325,6 @@ impl AppModel {
 pub enum Page {
     Page1,
     Page2,
-    Page3,
 }
 
 /// The context page to display in the context drawer.
