@@ -1,9 +1,18 @@
 use cxx_qt_lib::{QGuiApplication, QQmlApplicationEngine, QUrl};
 use std::pin::Pin;
-use std::process::Command;
+use cxx_qt::Threading;
+use std::thread;
+
+mod terminal;
+use terminal::terminal_output;
 
 #[cxx_qt::bridge]
 mod ffi {
+    unsafe extern "C++" {
+        include!("cxx-qt-lib/qstring.h");
+        type QString = cxx_qt_lib::QString;
+    }
+
     extern "RustQt" {
         #[qobject]
         #[qml_element]
@@ -11,7 +20,16 @@ mod ffi {
 
         #[qinvokable]
         fn update(self: Pin<&mut Backend>) -> bool;
+
+        #[qsignal]
+        #[cxx_name = "outputReceived"]
+            fn output_received(
+            self: Pin<&mut Backend>,
+            line: QString
+            );
     }
+
+    impl cxx_qt::Threading for Backend {}
 }
 
 #[derive(Default)]
@@ -19,50 +37,38 @@ pub struct BackendRust;
 
 impl ffi::Backend {
     fn update(self: Pin<&mut Self>) -> bool {
-        Command::new("/bin/bash")
-            .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/update.sh"))
-            .spawn()
-            .is_ok()
+        let qt_thread = self.qt_thread();
+
+        thread::spawn(move || {
+            let script = concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/scripts/update.sh"
+            );
+
+            let result = terminal_output(script, |line| {
+                let _ = qt_thread.queue(move |mut backend| {
+                    backend.as_mut().output_received(
+                        cxx_qt_lib::QString::from(line.as_str())
+                    );
+                });
+            });
+
+            let message = match result {
+                Ok(true) => "Script completed successfully.".to_string(),
+                Ok(false) => "Script exited unsuccessfully.".to_string(),
+                Err(error) => format!("Error: {}", error),
+            };
+
+            let _ = qt_thread.queue(move |mut backend| {
+                backend.as_mut().output_received(
+                    cxx_qt_lib::QString::from(message.as_str())
+                );
+            });
+        });
+
+        true
     }
 }
-
-#[allow(dead_code)]
-const GUI: &str = r###"
-import QtQuick
-import QtQuick.Controls
-import luu
-
-ApplicationWindow {
-    width: 600
-    height: 400
-    visible: true
-    title: "Linux Update Utility"
-
-    Backend {
-        id: backend
-    }
-
-    Column {
-        anchors.centerIn: parent
-        spacing: 15
-
-        Label {
-            text: "Linux Update Utility"
-            font.pixelSize: 24
-        }
-
-        Button {
-            text: "Update System"
-            onClicked: backend.update()
-        }
-
-        Button {
-            text: "Exit"
-            onClicked: Qt.quit()
-        }
-    }
-}
-"###;
 
 fn main() {
     let mut app = QGuiApplication::new();
