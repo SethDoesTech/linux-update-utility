@@ -1,4 +1,5 @@
 
+import QtCore
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -9,6 +10,53 @@ ApplicationWindow {
     height: 400
     visible: true
     title: "Linux Update Utility"
+
+    header: Row {
+        height: 20
+
+        Button {
+            width: parent.width / 2
+            height: parent.height
+            verticalPadding: 0
+            text: "Settings"
+            onClicked: settingsDialog.open()
+        }
+
+        Button {
+            width: parent.width / 2
+            height: parent.height
+            verticalPadding: 0
+            text: "System Info"
+            onClicked: systemInfoDialog.open()
+        }
+    }
+
+    Dialog {
+        id: settingsDialog
+        title: "Settings"
+        anchors.centerIn: parent
+        modal: true
+        standardButtons: Dialog.Close
+
+        CheckBox {
+            id: wrapOutput
+            text: "Wrap terminal output"
+            checked: true
+        }
+    }
+
+    Dialog {
+        id: systemInfoDialog
+        title: "System Info"
+        anchors.centerIn: parent
+        modal: true
+        standardButtons: Dialog.Close
+
+        Label {
+            text: SystemInformation.prettyProductName
+                  + "\nKernel: " + SystemInformation.kernelVersion
+        }
+    }
 
     Backend {
         id: backend
@@ -26,12 +74,6 @@ ApplicationWindow {
         width: parent.width - 2 * spacing
         height: Math.min(implicitHeight, parent.height - 2 * spacing)
         spacing: 15
-
-        Label {
-            Layout.alignment: Qt.AlignHCenter
-            text: "Linux Update Utility"
-            font.pixelSize: 24
-        }
 
         Button {
             Layout.alignment: Qt.AlignHCenter
@@ -60,7 +102,7 @@ ApplicationWindow {
                 readOnly: true
                 font.family: "monospace"
                 font.pixelSize: 13
-                wrapMode: TextEdit.WrapAnywhere
+                wrapMode: wrapOutput.checked ? TextEdit.WrapAnywhere : TextEdit.NoWrap
                 textFormat: TextEdit.PlainText
                 selectByMouse: true
             }
