@@ -1,0 +1,33 @@
+## Documentation for Linux Update Utility
+
+Linux Update Utility is a Qt6, Rust and Bash GUI for easily
+updating a Linux system with a desktop. 
+
+`main.rs` is the GUI logic. It starts Qt, loads the graphical interface and handles button prompts.
+
+Updates run a seperate thread to keep things responsive,
+it would seem thats also just the natural way to run
+a program like this.
+
+`Main.qml` handles the layout. Window, buttons, layout,
+terminal output display and it communitcate with the Rust
+backend to handle user interactions.
+
+`terminal.rs` is a program for executing the update script, capturing the output and reporting the status
+of the script during its execution.
+
+`scripts/Update.sh` is pretty self explanatory. It's the
+script the update button actually runs, it updates your
+system.
+
+`scripts/sysinfo.sh` is a simply script for gathering
+information about your computer to be displayed in a 
+system information menu. 
+
+Update process
+When the user clicks Update System:
+1. Main.qml calls the Rust backend's update() function.
+2. main.rs starts a background thread.
+3. terminal.rs executes update.sh using Bash.
+4. Script output is sent back to the graphical interface line by line.
+5. The application displays a success or failure message when the script finishes.
