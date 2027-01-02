@@ -58,6 +58,21 @@ ApplicationWindow {
         }
     }
 
+    Dialog {
+        id: updateDialog
+        property bool success
+        title: success ? "Update complete" : "Update failed"
+        anchors.centerIn: parent
+        modal: true
+        standardButtons: Dialog.Ok
+
+        Label {
+            text: updateDialog.success
+                  ? "The update script finished successfully."
+                  : "Check the terminal output for details."
+        }
+    }
+
     Backend {
         id: backend
     }
@@ -66,6 +81,11 @@ ApplicationWindow {
 
         function onOutputReceived(line) {
             terminalOutput.append(line)
+        }
+
+        function onUpdateFinished(success) {
+            updateDialog.success = success
+            updateDialog.open()
         }
     }
 
@@ -76,11 +96,29 @@ ApplicationWindow {
         spacing: 15
 
         Button {
+            visible: !backend.running
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: 200
             Layout.preferredHeight: 50
             text: "Update System"
             onClicked: backend.update()
+        }
+
+        RowLayout {
+            visible: backend.running
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredHeight: 50
+            spacing: 10
+
+            BusyIndicator {
+                running: backend.running
+                Layout.preferredWidth: 32
+                Layout.preferredHeight: 32
+            }
+
+            Label {
+                text: "Running updates..."
+            }
         }
 
         Button {

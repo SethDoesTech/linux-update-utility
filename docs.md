@@ -27,7 +27,7 @@ system information menu.
 Update process
 When the user clicks Update System:
 1. Main.qml calls the Rust backend's update() function.
-2. main.rs starts a background thread.
+2. main.rs sets `running` to true and starts a background thread. The window replaces the update button with a spinner and “Running updates...” while the backend blocks duplicate runs.
 3. terminal.rs executes update.sh using Bash.
-4. Script output is sent back to the graphical interface line by line.
-5. The application displays a success or failure message when the script finishes.
+4. The window receives script output line by line. You can show or hide the terminal during the update.
+5. When the script finishes, main.rs clears `running` and emits `updateFinished(success)`. The window restores the update button and opens a dialog showing whether the script succeeded or failed.

@@ -16,6 +16,7 @@ mod ffi {
     extern "RustQt" {
         #[qobject]
         #[qml_element]
+        #[qproperty(bool, running)]
         type Backend = super::BackendRust;
 
         #[qinvokable]
@@ -23,20 +24,28 @@ mod ffi {
 
         #[qsignal]
         #[cxx_name = "outputReceived"]
-            fn output_received(
-            self: Pin<&mut Backend>,
-            line: QString
-            );
+        fn output_received(self: Pin<&mut Backend>, line: QString);
+
+        #[qsignal]
+        #[cxx_name = "updateFinished"]
+        fn update_finished(self: Pin<&mut Backend>, success: bool);
     }
 
     impl cxx_qt::Threading for Backend {}
 }
 
 #[derive(Default)]
-pub struct BackendRust;
+pub struct BackendRust {
+    running: bool,
+}
 
 impl ffi::Backend {
-    fn update(self: Pin<&mut Self>) -> bool {
+    fn update(mut self: Pin<&mut Self>) -> bool {
+        if *self.running() {
+            return false;
+        }
+
+        self.as_mut().set_running(true);
         let qt_thread = self.qt_thread();
 
         thread::spawn(move || {
@@ -53,16 +62,18 @@ impl ffi::Backend {
                 });
             });
 
-            let message = match result {
-                Ok(true) => "Script completed successfully.".to_string(),
-                Ok(false) => "Script exited unsuccessfully.".to_string(),
-                Err(error) => format!("Error: {}", error),
+            let (success, message) = match result {
+                Ok(true) => (true, "Script completed successfully.".to_string()),
+                Ok(false) => (false, "Script exited unsuccessfully.".to_string()),
+                Err(error) => (false, format!("Error: {error}")),
             };
 
             let _ = qt_thread.queue(move |mut backend| {
                 backend.as_mut().output_received(
                     cxx_qt_lib::QString::from(message.as_str())
                 );
+                backend.as_mut().set_running(false);
+                backend.as_mut().update_finished(success);
             });
         });
 
